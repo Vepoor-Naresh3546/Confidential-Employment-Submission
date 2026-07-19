@@ -1,9 +1,6 @@
 # Confidential-Employment-Submission
 A secure role-based web application for confidential employment reference submission and verification using Flask, Python, TinyDB, authentication, encryption, and audit logging.
-# 🔐 Secure-Verify
-### Confidential Employment Reference Submission and Verification System
 
-A secure role-based web application built using **Flask** that enables students, training institutes, and employers to securely submit, encrypt, verify, and manage confidential employment references and academic records.
 
 ---
 
