@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Certificate Verification - Training Institute{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-certificate text-success me-3"></i>Certificate Verification Management</h1>
+    <p>Create and manage verification records for student certificates and qualifications.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-plus-circle text-success me-2"></i>Create Verification Record</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('training_certificate_verification') }}">
+                    <div class="mb-3">
+                        <label for="student_id" class="form-label">Select Student</label>
+                        <select class="form-select" id="student_id" name="student_id" required>
+                            <option value="">Select student...</option>
+                            {% for student in students %}
+                            <option value="{{ student.id }}">{{ student.username }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="verification_type" class="form-label">Verification Type</label>
+                        <select class="form-select" id="verification_type" name="verification_type" required>
+                            <option value="">Select type...</option>
+                            <option value="academic_transcript">Academic Transcript</option>
+                            <option value="degree_certificate">Degree Certificate</option>
+                            <option value="course_completion">Course Completion</option>
+                            <option value="internship">Internship Certificate</option>
+                            <option value="skill_certification">Skill Certification</option>
+                            <option value="attendance">Attendance Record</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="status" class="form-label">Verification Status</label>
+                        <select class="form-select" id="status" name="status" required>
+                            <option value="pending">Pending</option>
+                            <option value="verified">Verified</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="details" class="form-label">Details</label>
+                        <textarea class="form-control" id="details" name="details" rows="4" placeholder="Provide verification details, grades, remarks..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="fas fa-check me-2"></i>Create Verification Record
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-list text-success me-2"></i>Verification Records</h5>
+            </div>
+            <div class="card-body">
+                {% if verifications %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Student ID</th>
+                                <th>Status</th>
+                                <th>Details</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for v in verifications %}
+                            <tr>
+                                <td>
+                                    <i class="fas fa-certificate text-warning me-2"></i>
+                                    {{ v.verification_type.replace('_', ' ').title() }}
+                                </td>
+                                <td>{{ v.student_id[:8] }}...</td>
+                                <td>
+                                    <span class="badge status-{{ v.status }}">{{ v.status|title }}</span>
+                                </td>
+                                <td>{{ (v.details or 'No details')[:50] }}...</td>
+                                <td>{{ v.created_at[:10] }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state py-5">
+                    <i class="fas fa-certificate"></i>
+                    <h5>No verification records yet</h5>
+                    <p class="text-muted">Create verification records for students</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-2">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle text-primary me-2"></i>Verification Types</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded">
+                            <i class="fas fa-file-alt text-primary me-2"></i>
+                            <strong>Academic Transcript</strong>
+                            <p class="small text-muted mb-0">Verify grades and academic performance</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded">
+                            <i class="fas fa-graduation-cap text-success me-2"></i>
+                            <strong>Degree Certificate</strong>
+                            <p class="small text-muted mb-0">Confirm degree completion and authenticity</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded">
+                            <i class="fas fa-award text-warning me-2"></i>
+                            <strong>Skill Certification</strong>
+                            <p class="small text-muted mb-0">Verify technical skills and certifications</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

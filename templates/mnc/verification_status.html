@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Verification Status - MNC Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-check-circle text-primary me-3"></i>Background Verification Status</h1>
+    <p>Track the status of your reference requests and background verifications.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-file-signature text-primary me-2"></i>Reference Request Status</h5>
+            </div>
+            <div class="card-body">
+                {% if requests %}
+                <div class="list-group list-group-flush">
+                    {% for req in requests %}
+                    <div class="list-group-item px-0">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">{{ req.subject or 'No Subject' }}</h6>
+                                <p class="small text-muted mb-2">{{ req.description[:100] if req.description else 'No description' }}...</p>
+                                <div class="d-flex gap-2">
+                                    <span class="badge bg-{{ 'success' if req.target_type == 'training_institute' else 'info' }}">
+                                        {{ req.target_type.replace('_', ' ').title() }}
+                                    </span>
+                                    <span class="badge status-{{ req.status }}">{{ req.status|title }}</span>
+                                </div>
+                            </div>
+                            <small class="text-muted">{{ req.created_at[:10] }}</small>
+                        </div>
+                        
+                        <div class="timeline mt-3 ms-2">
+                            <div class="timeline-item {{ 'completed' if req.status in ['pending', 'approved', 'rejected', 'verified'] else '' }}">
+                                <small class="text-muted">Request Submitted</small>
+                            </div>
+                            <div class="timeline-item {{ 'completed' if req.status in ['approved', 'rejected', 'verified'] else 'active' if req.status == 'pending' else '' }}">
+                                <small class="text-muted">Under Review</small>
+                            </div>
+                            <div class="timeline-item {{ 'completed' if req.status in ['approved', 'verified'] else '' }}">
+                                <small class="text-muted">Response Received</small>
+                            </div>
+                            <div class="timeline-item {{ 'completed' if req.status == 'verified' else '' }}">
+                                <small class="text-muted">Verification Complete</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state py-5">
+                    <i class="fas fa-clipboard-list"></i>
+                    <h5>No reference requests</h5>
+                    <p class="text-muted">Submit a reference request to track its status</p>
+                    <a href="{{ url_for('mnc_reference_request') }}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus me-1"></i>New Request
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-user-check text-success me-2"></i>Verification Records</h5>
+            </div>
+            <div class="card-body">
+                {% if verifications %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Student</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for v in verifications %}
+                            <tr>
+                                <td>{{ v.verification_type }}</td>
+                                <td>{{ v.student_id[:8] }}...</td>
+                                <td>
+                                    <span class="badge status-{{ v.status }}">{{ v.status|title }}</span>
+                                </td>
+                                <td>{{ v.created_at[:10] }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state py-5">
+                    <i class="fas fa-user-shield"></i>
+                    <h5>No verification records</h5>
+                    <p class="text-muted">Background verification records will appear here</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-2">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle text-primary me-2"></i>Status Legend</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center">
+                            <span class="badge status-pending me-2">Pending</span>
+                            <small class="text-muted">Awaiting response</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center">
+                            <span class="badge status-approved me-2">Approved</span>
+                            <small class="text-muted">Request approved</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center">
+                            <span class="badge status-verified me-2">Verified</span>
+                            <small class="text-muted">Verification complete</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center">
+                            <span class="badge status-rejected me-2">Rejected</span>
+                            <small class="text-muted">Request declined</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

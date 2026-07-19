@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Login - SecureRef{% endblock %}
+
+{% block content %}{% endblock %}
+{% block unauthenticated_content %}
+<div class="auth-container">
+    <div class="auth-illustration">
+        <div class="illustration-content">
+            <div class="icons-grid">
+                <div class="icon-box"><i class="fas fa-lock"></i></div>
+                <div class="icon-box"><i class="fas fa-user-shield"></i></div>
+                <div class="icon-box"><i class="fas fa-key"></i></div>
+                <div class="icon-box"><i class="fas fa-fingerprint"></i></div>
+                <div class="icon-box"><i class="fas fa-shield-alt"></i></div>
+                <div class="icon-box"><i class="fas fa-check-double"></i></div>
+                <div class="icon-box"><i class="fas fa-lock-open"></i></div>
+                <div class="icon-box"><i class="fas fa-user-lock"></i></div>
+                <div class="icon-box"><i class="fas fa-passport"></i></div>
+            </div>
+            <h2 class="fw-bold mb-3">Secure Access</h2>
+            <p class="mb-0">Login to access your secure dashboard</p>
+        </div>
+    </div>
+    
+    <div class="auth-form-container">
+        <div class="auth-form">
+            <div class="mb-4">
+                <a href="{{ url_for('index') }}" class="text-decoration-none text-muted">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Home
+                </a>
+            </div>
+            
+            <h2>Welcome Back</h2>
+            <p class="subtitle">Please enter your credentials to continue</p>
+            
+            <form method="POST" action="{{ url_for('login') }}">
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="fas fa-user text-muted"></i>
+                        </span>
+                        <input type="text" class="form-control border-start-0" id="username" name="username" required placeholder="Enter your username">
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label for="password" class="form-label">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="fas fa-lock text-muted"></i>
+                        </span>
+                        <input type="password" class="form-control border-start-0 border-end-0" id="password" name="password" required placeholder="Enter your password">
+                        <button type="button" class="input-group-text bg-light border-start-0 toggle-password" data-target="password">
+                            <i class="fas fa-eye text-muted"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100 py-2">
+                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                </button>
+            </form>
+            
+            <div class="text-center mt-4">
+                <p class="text-muted">Don't have an account? <a href="{{ url_for('signup') }}" class="text-primary fw-medium">Sign Up</a></p>
+            </div>
+            
+            <div class="mt-4 p-3 bg-light rounded">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-shield-alt text-primary me-3 fs-4"></i>
+                    <div>
+                        <p class="small mb-0 fw-medium">Secure Connection</p>
+                        <p class="small mb-0 text-muted">Your data is protected with Affine HMAC encryption</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

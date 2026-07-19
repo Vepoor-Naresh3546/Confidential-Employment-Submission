@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Download Files - Training Institute{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-download text-success me-3"></i>Download MNC Requests & Files</h1>
+    <p>Download encrypted or decrypted files shared by MNCs and Students.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-share-alt text-primary me-2"></i>Files Shared With You</h5>
+            </div>
+            <div class="card-body">
+                {% if shared_files %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>File Name</th>
+                                <th>From</th>
+                                <th>Description</th>
+                                <th>Size</th>
+                                <th>Date</th>
+                                <th>Download Options</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for file in shared_files %}
+                            <tr>
+                                <td>
+                                    <i class="fas fa-file-alt text-primary me-2"></i>
+                                    {{ file.original_filename }}
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'primary' if file.uploader_type == 'mnc' else 'info' }}">
+                                        {{ file.uploader_type.upper() }}
+                                    </span>
+                                </td>
+                                <td>{{ file.description or 'No description' }}</td>
+                                <td>{{ (file.file_size / 1024)|round(1) }} KB</td>
+                                <td>{{ file.uploaded_at[:10] }}</td>
+                                <td>
+                                    <div class="btn-group">
+                                        <a href="{{ url_for('download_encrypted_file', file_id=file.id) }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-lock me-1"></i>Encrypted
+                                        </a>
+                                        <a href="{{ url_for('download_decrypted_file', file_id=file.id) }}" class="btn btn-sm btn-outline-success">
+                                            <i class="fas fa-unlock me-1"></i>Decrypted
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state py-5">
+                    <i class="fas fa-inbox"></i>
+                    <h5>No files shared with you yet</h5>
+                    <p class="text-muted">Files shared by MNCs and Students will appear here</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-upload text-success me-2"></i>Your Uploaded Records</h5>
+            </div>
+            <div class="card-body">
+                {% if my_files %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>File Name</th>
+                                <th>Shared With</th>
+                                <th>Size</th>
+                                <th>Date</th>
+                                <th>Download Options</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for file in my_files %}
+                            <tr>
+                                <td>
+                                    <i class="fas fa-file-alt text-success me-2"></i>
+                                    {{ file.original_filename }}
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'primary' if file.recipient_type == 'mnc' else 'info' }}">
+                                        {{ (file.recipient_type or 'Not shared').upper() }}
+                                    </span>
+                                </td>
+                                <td>{{ (file.file_size / 1024)|round(1) }} KB</td>
+                                <td>{{ file.uploaded_at[:10] }}</td>
+                                <td>
+                                    <div class="btn-group">
+                                        <a href="{{ url_for('download_encrypted_file', file_id=file.id) }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-lock me-1"></i>Encrypted
+                                        </a>
+                                        <a href="{{ url_for('download_decrypted_file', file_id=file.id) }}" class="btn btn-sm btn-outline-success">
+                                            <i class="fas fa-unlock me-1"></i>Decrypted
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state py-5">
+                    <i class="fas fa-folder-open"></i>
+                    <h5>No records uploaded yet</h5>
+                    <p class="text-muted">Upload student records to share with MNCs and Students</p>
+                    <a href="{{ url_for('training_upload_records') }}" class="btn btn-success btn-sm">
+                        <i class="fas fa-upload me-1"></i>Upload Record
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

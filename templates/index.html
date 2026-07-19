@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}SecureRef - Secure Employment Reference Verification{% endblock %}
+
+{% block content %}{% endblock %}
+{% block unauthenticated_content %}
+<div class="auth-container">
+    <div class="auth-illustration">
+        <div class="illustration-content">
+            <div class="icons-grid">
+                <div class="icon-box"><i class="fas fa-building"></i></div>
+                <div class="icon-box"><i class="fas fa-shield-alt"></i></div>
+                <div class="icon-box"><i class="fas fa-graduation-cap"></i></div>
+                <div class="icon-box"><i class="fas fa-lock"></i></div>
+                <div class="icon-box"><i class="fas fa-file-signature"></i></div>
+                <div class="icon-box"><i class="fas fa-user-check"></i></div>
+                <div class="icon-box"><i class="fas fa-exchange-alt"></i></div>
+                <div class="icon-box"><i class="fas fa-key"></i></div>
+                <div class="icon-box"><i class="fas fa-certificate"></i></div>
+            </div>
+            <h1 class="display-5 fw-bold mb-3">SecureRef</h1>
+            <p class="lead mb-0">Confidential Employment Reference Submission</p>
+            <p class="mb-4">& Secure Candidate Background Verification</p>
+            <div class="encryption-badge mx-auto" style="display: inline-flex;">
+                <i class="fas fa-lock"></i>
+                <span>Protected with Affine HMAC Encryption</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="auth-form-container">
+        <div class="auth-form">
+            <div class="text-center mb-5">
+                <div class="logo-icon mx-auto mb-3" style="width: 60px; height: 60px;">
+                    <i class="fas fa-shield-alt text-white fs-3"></i>
+                </div>
+                <h2>Welcome to SecureRef</h2>
+                <p class="subtitle">Secure Employment Reference & Background Verification for MNCs</p>
+            </div>
+            
+            <div class="d-grid gap-3">
+                <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-sign-in-alt me-2"></i> Login
+                </a>
+                <a href="{{ url_for('signup') }}" class="btn btn-outline-primary btn-lg">
+                    <i class="fas fa-user-plus me-2"></i> Create Account
+                </a>
+            </div>
+            
+            <hr class="my-4">
+            
+            <div class="row g-3 text-center">
+                <div class="col-4">
+                    <div class="p-3 rounded bg-light">
+                        <i class="fas fa-building text-primary fs-4 mb-2"></i>
+                        <p class="small mb-0 fw-medium">MNCs</p>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="p-3 rounded bg-light">
+                        <i class="fas fa-graduation-cap text-success fs-4 mb-2"></i>
+                        <p class="small mb-0 fw-medium">Training Institutes</p>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="p-3 rounded bg-light">
+                        <i class="fas fa-user text-info fs-4 mb-2"></i>
+                        <p class="small mb-0 fw-medium">Students</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4 p-3 bg-light rounded">
+                <h6 class="fw-bold mb-2"><i class="fas fa-info-circle text-primary me-2"></i>Key Features</h6>
+                <ul class="small mb-0 ps-3">
+                    <li>Secure file transfer with Affine HMAC encryption</li>
+                    <li>Role-based access control</li>
+                    <li>Confidential reference submission</li>
+                    <li>Background verification tracking</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

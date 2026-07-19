@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Download Encrypted Files - Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-lock text-info me-3"></i>Download Encrypted Files</h1>
+    <p>Download encrypted files shared with you. As a student, you can only download encrypted versions.</p>
+</div>
+
+<div class="alert alert-info mb-4">
+    <div class="d-flex align-items-center">
+        <i class="fas fa-info-circle me-3 fs-4"></i>
+        <div>
+            <strong>Security Notice:</strong> Students can only download encrypted files. To view the actual content, 
+            you'll need to use the shared decryption keys provided by the file sender through secure channels.
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-share-alt text-primary me-2"></i>Files Shared With You</h5>
+            </div>
+            <div class="card-body">
+                {% if shared_files %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>File Name</th>
+                                <th>From</th>
+                                <th>Description</th>
+                                <th>Size</th>
+                                <th>Date</th>
+                                <th>Download</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for file in shared_files %}
+                            <tr>
+                                <td>
+                                    <i class="fas fa-file-alt text-primary me-2"></i>
+                                    {{ file.original_filename }}
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'primary' if file.uploader_type == 'mnc' else 'success' }}">
+                                        {{ file.uploader_type.replace('_', ' ').title() }}
+                                    </span>
+                                </td>
+                                <td>{{ file.description or 'No description' }}</td>
+                                <td>{{ (file.file_size / 1024)|round(1) }} KB</td>
+                                <td>{{ file.uploaded_at[:10] }}</td>
+                                <td>
+                                    <a href="{{ url_for('download_encrypted_file', file_id=file.id) }}" class="btn btn-sm btn-info">
+                                        <i class="fas fa-lock me-1"></i>Download Encrypted
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state py-5">
+                    <i class="fas fa-inbox"></i>
+                    <h5>No files shared with you yet</h5>
+                    <p class="text-muted">Files shared by MNCs and Training Institutes will appear here</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-upload text-info me-2"></i>Your Submitted Documents</h5>
+            </div>
+            <div class="card-body">
+                {% if my_files %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>File Name</th>
+                                <th>Submitted To</th>
+                                <th>Size</th>
+                                <th>Date</th>
+                                <th>Download</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for file in my_files %}
+                            <tr>
+                                <td>
+                                    <i class="fas fa-file-alt text-info me-2"></i>
+                                    {{ file.original_filename }}
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'primary' if file.recipient_type == 'mnc' else 'success' }}">
+                                        {{ (file.recipient_type or 'Not shared').replace('_', ' ').title() }}
+                                    </span>
+                                </td>
+                                <td>{{ (file.file_size / 1024)|round(1) }} KB</td>
+                                <td>{{ file.uploaded_at[:10] }}</td>
+                                <td>
+                                    <a href="{{ url_for('download_encrypted_file', file_id=file.id) }}" class="btn btn-sm btn-info">
+                                        <i class="fas fa-lock me-1"></i>Download Encrypted
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state py-5">
+                    <i class="fas fa-folder-open"></i>
+                    <h5>No documents submitted yet</h5>
+                    <p class="text-muted">Upload documents to share with MNCs and Training Institutes</p>
+                    <a href="{{ url_for('student_submit_documents') }}" class="btn btn-info btn-sm">
+                        <i class="fas fa-upload me-1"></i>Submit Document
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

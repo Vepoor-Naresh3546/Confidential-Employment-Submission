@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Verification Status - Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-tasks text-info me-3"></i>Track Verification Status</h1>
+    <p>Monitor the status of your background verifications and certificate checks.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-clipboard-check text-success me-2"></i>Your Verification Records</h5>
+            </div>
+            <div class="card-body">
+                {% if verifications %}
+                <div class="list-group list-group-flush">
+                    {% for v in verifications %}
+                    <div class="list-group-item px-0 py-4">
+                        <div class="row align-items-center">
+                            <div class="col-lg-6">
+                                <div class="d-flex align-items-start">
+                                    <div class="me-3">
+                                        <div class="stat-icon {{ 'green' if v.status == 'verified' else 'yellow' if v.status == 'pending' else 'purple' }}">
+                                            <i class="fas fa-{{ 'check' if v.status == 'verified' else 'clock' if v.status == 'pending' else 'times' }}"></i>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h5 class="mb-1">{{ v.verification_type.replace('_', ' ').title() }}</h5>
+                                        <p class="text-muted mb-2">Verified by: {{ v.verifier_name }}</p>
+                                        <span class="badge status-{{ v.status }}">{{ v.status|title }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4">
+                                {% if v.details %}
+                                <div class="p-3 bg-light rounded">
+                                    <small class="text-muted d-block mb-1">Details</small>
+                                    <p class="small mb-0">{{ v.details }}</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-lg-2 text-end">
+                                <small class="text-muted d-block">Created</small>
+                                <strong>{{ v.created_at[:10] }}</strong>
+                                {% if v.updated_at != v.created_at %}
+                                <small class="text-muted d-block mt-1">Updated</small>
+                                <strong>{{ v.updated_at[:10] }}</strong>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state py-5">
+                    <i class="fas fa-clipboard-list"></i>
+                    <h5>No verification records yet</h5>
+                    <p class="text-muted">Your verification records from Training Institutes will appear here</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-2">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle text-primary me-2"></i>Understanding Verification Status</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-center p-3 bg-light rounded">
+                            <span class="badge status-pending me-3 py-2 px-3">Pending</span>
+                            <small class="text-muted">Verification is in progress</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-center p-3 bg-light rounded">
+                            <span class="badge status-verified me-3 py-2 px-3">Verified</span>
+                            <small class="text-muted">Successfully verified</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-center p-3 bg-light rounded">
+                            <span class="badge status-rejected me-3 py-2 px-3">Rejected</span>
+                            <small class="text-muted">Verification failed</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - SecureRef{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-user text-info me-3"></i>Student Dashboard</h1>
+    <p>Welcome, {{ current_user.username }}! Manage your documents and track verification status.</p>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="card stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon blue me-3">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ files|length }}</div>
+                    <div class="stat-label">My Documents</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon green me-3">
+                    <i class="fas fa-inbox"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ shared_files|length }}</div>
+                    <div class="stat-label">Received Files</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon yellow me-3">
+                    <i class="fas fa-file-signature"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ requests|length }}</div>
+                    <div class="stat-label">Reference Requests</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon purple me-3">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ verifications|length }}</div>
+                    <div class="stat-label">Verifications</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-file-signature text-warning me-2"></i>Reference Requests About You</h5>
+                <a href="{{ url_for('student_view_requests') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                {% if requests %}
+                <div class="list-group list-group-flush">
+                    {% for req in requests[:5] %}
+                    <div class="list-group-item px-0">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">{{ req.subject or 'No Subject' }}</h6>
+                                <span class="badge status-{{ req.status }}">{{ req.status|title }}</span>
+                            </div>
+                            <small class="text-muted">{{ req.created_at[:10] }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state py-4">
+                    <i class="fas fa-file-alt"></i>
+                    <h6>No reference requests about you</h6>
+                    <p class="small text-muted">Reference requests involving you will appear here</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-check-circle text-success me-2"></i>Verification Status</h5>
+                <a href="{{ url_for('student_verification_status') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                {% if verifications %}
+                <div class="list-group list-group-flush">
+                    {% for v in verifications[:5] %}
+                    <div class="list-group-item px-0">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">{{ v.verification_type.replace('_', ' ').title() }}</h6>
+                                <span class="badge status-{{ v.status }}">{{ v.status|title }}</span>
+                            </div>
+                            <small class="text-muted">{{ v.created_at[:10] }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state py-4">
+                    <i class="fas fa-clipboard-check"></i>
+                    <h6>No verifications yet</h6>
+                    <p class="small text-muted">Your verification records will appear here</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-2">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-tasks text-primary me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <a href="{{ url_for('student_view_requests') }}" class="btn btn-outline-warning w-100 py-3">
+                            <i class="fas fa-eye d-block fs-4 mb-2"></i>
+                            View Requests
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{{ url_for('student_submit_documents') }}" class="btn btn-outline-primary w-100 py-3">
+                            <i class="fas fa-file-upload d-block fs-4 mb-2"></i>
+                            Submit Documents
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{{ url_for('student_download_encrypted') }}" class="btn btn-outline-info w-100 py-3">
+                            <i class="fas fa-lock d-block fs-4 mb-2"></i>
+                            Download Encrypted
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{{ url_for('student_profile') }}" class="btn btn-outline-secondary w-100 py-3">
+                            <i class="fas fa-user-cog d-block fs-4 mb-2"></i>
+                            Profile Settings
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-2">
+    <div class="col-12">
+        <div class="card bg-light border-info">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-info-circle text-info fs-3 me-3"></i>
+                    <div>
+                        <h6 class="mb-1">Important Security Note</h6>
+                        <p class="small text-muted mb-0">As a student, you can only download <strong>encrypted</strong> files. MNCs and Training Institutes can download both encrypted and decrypted versions. This ensures your data remains secure during transit.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Student Records - Training Institute{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-file-upload text-success me-3"></i>Upload Student Records</h1>
+    <p>Upload encrypted student records securely for sharing with MNCs and Students.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-upload text-primary me-2"></i>Upload New Record</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('training_upload_records') }}" enctype="multipart/form-data">
+                    <div class="mb-4">
+                        <label class="form-label">Select File</label>
+                        <div class="upload-zone">
+                            <input type="file" name="file" id="file" class="d-none" required>
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p class="mb-0 text-muted">Click or drag file to upload</p>
+                            <small class="text-muted">Supported: PDF, DOC, DOCX, XLS, XLSX, PNG, JPG, TXT</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="recipient_type" class="form-label">Share With</label>
+                        <select class="form-select" id="recipient_type" name="recipient_type" required>
+                            <option value="">Select recipient type...</option>
+                            <option value="mnc">MNC</option>
+                            <option value="student">Student</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3" id="recipient_mnc" style="display: none;">
+                        <label for="recipient_id_mnc" class="form-label">Select MNC</label>
+                        <select class="form-select" id="recipient_id_mnc" name="recipient_id">
+                            <option value="">Select MNC...</option>
+                            {% for mnc in mncs %}
+                            <option value="{{ mnc.id }}">{{ mnc.organization_name or mnc.username }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3" id="recipient_student" style="display: none;">
+                        <label for="recipient_id_student" class="form-label">Select Student</label>
+                        <select class="form-select" id="recipient_id_student" name="recipient_id">
+                            <option value="">Select student...</option>
+                            {% for student in students %}
+                            <option value="{{ student.id }}">{{ student.username }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="3" placeholder="Describe the record (e.g., Academic transcript, Certificate, etc.)"></textarea>
+                    </div>
+                    
+                    <div class="p-3 bg-light rounded mb-4">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-lock text-success me-2"></i>
+                            <div>
+                                <strong class="small">Affine HMAC Encryption</strong>
+                                <p class="small text-muted mb-0">Record will be encrypted automatically upon upload</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="fas fa-lock me-2"></i>Encrypt & Upload
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-folder-open text-success me-2"></i>Uploaded Records</h5>
+            </div>
+            <div class="card-body">
+                {% if files %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>File Name</th>
+                                <th>Shared With</th>
+                                <th>Size</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for file in files %}
+                            <tr>
+                                <td>
+                                    <i class="fas fa-file text-success me-2"></i>
+                                    {{ file.original_filename }}
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'primary' if file.recipient_type == 'mnc' else 'info' }}">
+                                        {{ (file.recipient_type or 'Not shared').upper() }}
+                                    </span>
+                                </td>
+                                <td>{{ (file.file_size / 1024)|round(1) }} KB</td>
+                                <td>{{ file.uploaded_at[:10] }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{{ url_for('download_encrypted_file', file_id=file.id) }}" class="btn btn-outline-primary" title="Download Encrypted">
+                                            <i class="fas fa-lock"></i>
+                                        </a>
+                                        <a href="{{ url_for('download_decrypted_file', file_id=file.id) }}" class="btn btn-outline-success" title="Download Decrypted">
+                                            <i class="fas fa-unlock"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state py-5">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h5>No records uploaded yet</h5>
+                    <p class="text-muted">Upload your first encrypted student record</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('recipient_type').addEventListener('change', function() {
+    document.getElementById('recipient_mnc').style.display = this.value === 'mnc' ? 'block' : 'none';
+    document.getElementById('recipient_student').style.display = this.value === 'student' ? 'block' : 'none';
+    
+    if (this.value === 'mnc') {
+        document.getElementById('recipient_id_mnc').name = 'recipient_id';
+        document.getElementById('recipient_id_student').name = '';
+    } else if (this.value === 'student') {
+        document.getElementById('recipient_id_student').name = 'recipient_id';
+        document.getElementById('recipient_id_mnc').name = '';
+    }
+});
+</script>
+{% endblock %}

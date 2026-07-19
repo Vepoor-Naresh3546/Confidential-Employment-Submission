@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up - SecureRef{% endblock %}
+
+{% block content %}{% endblock %}
+{% block unauthenticated_content %}
+<div class="auth-container">
+    <div class="auth-illustration">
+        <div class="illustration-content">
+            <div class="icons-grid">
+                <div class="icon-box"><i class="fas fa-user-plus"></i></div>
+                <div class="icon-box"><i class="fas fa-building"></i></div>
+                <div class="icon-box"><i class="fas fa-graduation-cap"></i></div>
+                <div class="icon-box"><i class="fas fa-id-card"></i></div>
+                <div class="icon-box"><i class="fas fa-shield-alt"></i></div>
+                <div class="icon-box"><i class="fas fa-user"></i></div>
+                <div class="icon-box"><i class="fas fa-file-contract"></i></div>
+                <div class="icon-box"><i class="fas fa-handshake"></i></div>
+                <div class="icon-box"><i class="fas fa-certificate"></i></div>
+            </div>
+            <h2 class="fw-bold mb-3">Join SecureRef</h2>
+            <p class="mb-0">Create your account to get started</p>
+        </div>
+    </div>
+    
+    <div class="auth-form-container" style="overflow-y: auto;">
+        <div class="auth-form" style="max-width: 500px;">
+            <div class="mb-4">
+                <a href="{{ url_for('index') }}" class="text-decoration-none text-muted">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Home
+                </a>
+            </div>
+            
+            <h2>Create Account</h2>
+            <p class="subtitle">Fill in your details to register</p>
+            
+            <form method="POST" action="{{ url_for('signup') }}">
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Select User Type</label>
+                    <div class="user-type-selector">
+                        <div class="user-type-option">
+                            <input type="radio" name="user_type" id="type_mnc" value="mnc" required>
+                            <label for="type_mnc">
+                                <div class="type-icon mnc">
+                                    <i class="fas fa-building"></i>
+                                </div>
+                                <span class="fw-medium">MNC</span>
+                            </label>
+                        </div>
+                        <div class="user-type-option">
+                            <input type="radio" name="user_type" id="type_institute" value="training_institute">
+                            <label for="type_institute">
+                                <div class="type-icon institute">
+                                    <i class="fas fa-graduation-cap"></i>
+                                </div>
+                                <span class="fw-medium">Training Institute</span>
+                            </label>
+                        </div>
+                        <div class="user-type-option">
+                            <input type="radio" name="user_type" id="type_student" value="student">
+                            <label for="type_student">
+                                <div class="type-icon student">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <span class="fw-medium">Student</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" class="form-control" id="username" name="username" required placeholder="Choose a username">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" required placeholder="your@email.com">
+                    </div>
+                </div>
+                
+                <div id="organization-fields">
+                    <div class="mb-3">
+                        <label for="organization_name" class="form-label">Organization Name</label>
+                        <input type="text" class="form-control" id="organization_name" name="organization_name" placeholder="Enter organization name">
+                    </div>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="contact_person" class="form-label">Contact Person</label>
+                            <input type="text" class="form-control" id="contact_person" name="contact_person" placeholder="Full name">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="phone" class="form-label">Phone</label>
+                            <input type="tel" class="form-control" id="phone" name="phone" placeholder="Phone number">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Address</label>
+                        <textarea class="form-control" id="address" name="address" rows="2" placeholder="Full address"></textarea>
+                    </div>
+                </div>
+                
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required placeholder="Create password">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="confirm_password" class="form-label">Confirm Password</label>
+                        <input type="password" class="form-control" id="confirm_password" name="confirm_password" required placeholder="Confirm password">
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100 py-2">
+                    <i class="fas fa-user-plus me-2"></i>Create Account
+                </button>
+            </form>
+            
+            <div class="text-center mt-4">
+                <p class="text-muted">Already have an account? <a href="{{ url_for('login') }}" class="text-primary fw-medium">Login</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

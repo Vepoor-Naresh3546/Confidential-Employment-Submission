@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Training Institute Dashboard - SecureRef{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-graduation-cap text-success me-3"></i>Training Institute Dashboard</h1>
+    <p>Welcome, {{ current_user.organization_name or current_user.username }}! Manage student records and respond to reference requests.</p>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="card stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon yellow me-3">
+                    <i class="fas fa-inbox"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ incoming_requests|length }}</div>
+                    <div class="stat-label">Incoming Requests</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon green me-3">
+                    <i class="fas fa-file-upload"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ files|length }}</div>
+                    <div class="stat-label">Uploaded Records</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon blue me-3">
+                    <i class="fas fa-download"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ shared_files|length }}</div>
+                    <div class="stat-label">Received Files</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon purple me-3">
+                    <i class="fas fa-certificate"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ verifications|length }}</div>
+                    <div class="stat-label">Verifications</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-inbox text-warning me-2"></i>Pending Requests</h5>
+                <a href="{{ url_for('training_respond_requests') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                {% if incoming_requests %}
+                <div class="list-group list-group-flush">
+                    {% for req in incoming_requests[:5] %}
+                    <div class="list-group-item px-0">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">{{ req.subject or 'No Subject' }}</h6>
+                                <span class="badge bg-primary me-1">MNC Request</span>
+                                <span class="badge status-{{ req.status }}">{{ req.status|title }}</span>
+                            </div>
+                            <small class="text-muted">{{ req.created_at[:10] }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state py-4">
+                    <i class="fas fa-inbox"></i>
+                    <h6>No pending requests</h6>
+                    <p class="small text-muted">Reference requests from MNCs will appear here</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-file-upload text-success me-2"></i>Recent Uploads</h5>
+                <a href="{{ url_for('training_upload_records') }}" class="btn btn-sm btn-outline-primary">Upload New</a>
+            </div>
+            <div class="card-body">
+                {% if files %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>File Name</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for file in files[:5] %}
+                            <tr>
+                                <td>
+                                    <i class="fas fa-file text-success me-2"></i>
+                                    {{ file.original_filename }}
+                                </td>
+                                <td>
+                                    <span class="encryption-badge">
+                                        <i class="fas fa-lock"></i> Encrypted
+                                    </span>
+                                </td>
+                                <td>{{ file.uploaded_at[:10] }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state py-4">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h6>No records uploaded yet</h6>
+                    <p class="small text-muted">Upload student records securely</p>
+                    <a href="{{ url_for('training_upload_records') }}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-upload me-1"></i>Upload Record
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-2">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-tasks text-primary me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <a href="{{ url_for('training_respond_requests') }}" class="btn btn-outline-primary w-100 py-3">
+                            <i class="fas fa-reply d-block fs-4 mb-2"></i>
+                            Respond to Requests
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{{ url_for('training_upload_records') }}" class="btn btn-outline-success w-100 py-3">
+                            <i class="fas fa-file-upload d-block fs-4 mb-2"></i>
+                            Upload Records
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{{ url_for('training_certificate_verification') }}" class="btn btn-outline-warning w-100 py-3">
+                            <i class="fas fa-certificate d-block fs-4 mb-2"></i>
+                            Verify Certificates
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{{ url_for('training_manage_secrets') }}" class="btn btn-outline-info w-100 py-3">
+                            <i class="fas fa-key d-block fs-4 mb-2"></i>
+                            Manage Secrets
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

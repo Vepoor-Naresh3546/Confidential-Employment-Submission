@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}MNC Dashboard - SecureRef{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-building text-primary me-3"></i>MNC Dashboard</h1>
+    <p>Welcome, {{ current_user.organization_name or current_user.username }}! Manage your employment references and background verifications.</p>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="card stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon blue me-3">
+                    <i class="fas fa-file-signature"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ requests|length }}</div>
+                    <div class="stat-label">Reference Requests</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon green me-3">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ files|length }}</div>
+                    <div class="stat-label">Uploaded Documents</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon yellow me-3">
+                    <i class="fas fa-download"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ shared_files|length }}</div>
+                    <div class="stat-label">Received Files</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon purple me-3">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ verifications|length }}</div>
+                    <div class="stat-label">Verifications</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-file-signature text-primary me-2"></i>Recent Reference Requests</h5>
+                <a href="{{ url_for('mnc_reference_request') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                {% if requests %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for req in requests[:5] %}
+                            <tr>
+                                <td>{{ req.subject or 'No Subject' }}</td>
+                                <td>
+                                    <span class="badge status-{{ req.status }}">{{ req.status|title }}</span>
+                                </td>
+                                <td>{{ req.created_at[:10] }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state py-4">
+                    <i class="fas fa-file-alt"></i>
+                    <h6>No reference requests yet</h6>
+                    <p class="small text-muted">Create your first reference request</p>
+                    <a href="{{ url_for('mnc_reference_request') }}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus me-1"></i>New Request
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-file-upload text-success me-2"></i>Recently Uploaded Files</h5>
+                <a href="{{ url_for('mnc_upload_documents') }}" class="btn btn-sm btn-outline-primary">Upload New</a>
+            </div>
+            <div class="card-body">
+                {% if files %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>File Name</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for file in files[:5] %}
+                            <tr>
+                                <td>
+                                    <i class="fas fa-file text-primary me-2"></i>
+                                    {{ file.original_filename }}
+                                </td>
+                                <td>
+                                    <span class="encryption-badge">
+                                        <i class="fas fa-lock"></i> Encrypted
+                                    </span>
+                                </td>
+                                <td>{{ file.uploaded_at[:10] }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state py-4">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h6>No files uploaded yet</h6>
+                    <p class="small text-muted">Upload your first encrypted document</p>
+                    <a href="{{ url_for('mnc_upload_documents') }}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-upload me-1"></i>Upload File
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-2">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-shield-alt text-primary me-2"></i>Security Features</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-lock text-primary me-2"></i>
+                                <strong>Affine HMAC Encryption</strong>
+                            </div>
+                            <p class="small text-muted mb-0">All files are encrypted using Affine cipher with HMAC authentication for integrity verification.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-key text-success me-2"></i>
+                                <strong>Secure Key Exchange</strong>
+                            </div>
+                            <p class="small text-muted mb-0">Share encryption keys securely with Training Institutes and Students.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-history text-warning me-2"></i>
+                                <strong>Audit Trail</strong>
+                            </div>
+                            <p class="small text-muted mb-0">Complete audit trail of all file transfers and access activities.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
